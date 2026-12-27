@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: DuskBotAI.DuskBot
+PackageVersion: 0.2.50
+PackageLocale: en-US
+Publisher: dusk bot
+PublisherUrl: https://dusk.bot/
+PublisherSupportUrl: https://github.com/DuskBotAI/duskbot/issues
+PrivacyUrl: https://dusk.bot/privacy
+Author: dusk bot
+PackageName: Dusk Bot
+PackageUrl: https://dusk.bot/
+License: PolyForm-Noncommercial-1.0.0
+LicenseUrl: https://github.com/DuskBotAI/duskbot/blob/main/LICENSE
+Copyright: Copyright © 2026 dusk bot
+ShortDescription: Chat app for running a team of AI agents on the AI plan you already have.
+Description: |-
+  Dusk Bot is a desktop app where you keep a small team of AI bots and text them like teammates. Each bot has a job, a memory and its own browser. Bots run on the AI you already use: a ChatGPT, Claude, Gemini or Grok sign-in, an API key, or a local model through Ollama or LM Studio.
+  Free for personal and other noncommercial use. The source is available under the PolyForm Noncommercial license; business use needs a separate work license.
+Moniker: duskbot
+Tags:
+- ai
+- ai-agents
+- assistant
+- automation
+- chat
+- mcp
+ReleaseNotesUrl: https://github.com/DuskBotAI/duskbot/releases/tag/v0.2.50
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

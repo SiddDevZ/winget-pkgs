@@ -1,0 +1,43 @@
+name: dusk-bot winget test
+on:
+  push:
+    branches: [dusk-bot-test]
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: manifests/d/DuskBotAI }
+      - name: validate
+        shell: pwsh
+        run: |
+          winget --version
+          winget settings --enable LocalManifestFiles
+          winget validate --manifest manifests/d/DuskBotAI/DuskBot/0.2.50
+          exit 0
+      - name: install
+        shell: pwsh
+        run: |
+          winget install --manifest manifests/d/DuskBotAI/DuskBot/0.2.50 --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+          "exit $LASTEXITCODE"
+          Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match 'dusk' } | Format-List PSChildName,DisplayName,DisplayVersion,Publisher,InstallLocation,UninstallString,QuietUninstallString
+          winget list --accept-source-agreements dusk
+          Get-ChildItem "$env:LOCALAPPDATA\Programs" | Select-Object Name
+          Get-ChildItem "$env:LOCALAPPDATA\Programs\*usk*" -Filter *.exe | Get-AuthenticodeSignature | Format-List Path,Status,@{n='Signer';e={$_.SignerCertificate.Subject}}
+          Get-ChildItem HKCU:\Software\Classes | Where-Object Name -match 'dusk|openmaus' | Select-Object Name
+          Get-Process | Where-Object ProcessName -match 'dusk' | Select-Object ProcessName,Id
+      - name: launch
+        shell: pwsh
+        run: |
+          $e = Get-ChildItem "$env:LOCALAPPDATA\Programs\*usk*" -Filter "*usk*.exe" | Where-Object Name -notmatch 'Uninstall' | Select-Object -First 1
+          $p = Start-Process $e.FullName -PassThru; Start-Sleep 60
+          Get-Process | Where-Object ProcessName -match 'dusk' | Select-Object ProcessName,Id
+          Get-ChildItem $env:USERPROFILE -Force | Where-Object Name -match dusk; Get-ChildItem $env:APPDATA,$env:LOCALAPPDATA | Where-Object Name -match dusk | Select-Object FullName
+      - name: uninstall
+        shell: pwsh
+        run: |
+          Get-Process | Where-Object ProcessName -match 'dusk' | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 5
+          winget uninstall --manifest manifests/d/DuskBotAI/DuskBot/0.2.50 --silent --disable-interactivity; "exit $LASTEXITCODE"
+          Start-Sleep 10; Get-ChildItem "$env:LOCALAPPDATA\Programs" | Select-Object Name
